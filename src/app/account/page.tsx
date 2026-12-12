@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function AccountPage() {
-  return <><Header /><main className="min-h-[calc(100vh-4rem)] bg-cmt-neutral-50"><AccountClient /></main><Footer /></>;
+  return <><Header /><main id="main-content" className="min-h-[calc(100vh-4rem)] bg-cmt-neutral-50"><AccountClient /></main><Footer /></>;
 }

@@ -353,6 +353,7 @@ export default function Header() {
                       onClick={() => activate(item.id)}
                       aria-expanded={isOpen}
                       aria-haspopup="menu"
+                      aria-label={`${item.label} navigation menu`}
                       className="flex items-center gap-1 whitespace-nowrap py-2 text-[14px] font-medium text-cmt-neutral-700 transition-colors hover:text-cmt-neutral-900"
                     >
                       {item.label}
@@ -375,6 +376,7 @@ export default function Header() {
                   {hasChildren && isOpen && (
                     <div
                       role="menu"
+                      aria-label={`${item.label} submenu`}
                       className="absolute left-0 top-full z-50 mt-2 min-w-[200px] rounded-cmt-md border border-cmt-neutral-200 bg-white p-1.5 shadow-cmt-md"
                     >
                       {item.children.map((child) => (
@@ -428,6 +430,7 @@ export default function Header() {
                 {openDropdown === "account" && (
                   <div
                     role="menu"
+                    aria-label="Account menu"
                     className="absolute right-0 top-full z-50 mt-2 min-w-[200px] rounded-cmt-md border border-cmt-neutral-200 bg-white p-1.5 shadow-cmt-md"
                   >
                     <Link
@@ -443,6 +446,7 @@ export default function Header() {
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
+                      aria-label="Log out from account"
                       className="flex w-full items-center gap-2.5 rounded-cmt-control px-3 py-2.5 text-left text-[14px] text-cmt-error-700 hover:bg-cmt-error-100"
                     >
                       <LogOut size={15} strokeWidth={2} aria-hidden="true" />

@@ -49,7 +49,7 @@ export default async function HomePage() {
       <HomeContentProvider packages={packages.map(toListingPackage)} posts={posts}>
         <Header />
 
-        <main className="cmt-home w-full bg-white font-body text-cmt-neutral-900">
+        <main id="main-content" className="cmt-home w-full bg-white font-body text-cmt-neutral-900">
           <ScrollFrameSequence />
           <QuickTravelCategories />
           <TrendingDestinations />

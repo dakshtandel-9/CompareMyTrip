@@ -22,7 +22,7 @@ export default function ComparePage() {
     <PageSiteContent sections={["compare"]}>
       <Header />
 
-      <main className="cmt-compare w-full bg-white font-body text-cmt-neutral-900">
+      <main id="main-content" className="cmt-compare w-full bg-white font-body text-cmt-neutral-900">
         <h1 className="sr-only">Compare our travel plans</h1>
         <CompareSection />
       </main>

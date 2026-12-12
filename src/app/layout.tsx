@@ -100,6 +100,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-white">
+        {/* Skip link for accessibility and agentic navigation */}
+        <a href="#main-content" className="sr-only focus:not-sr-only">
+          Skip to main content
+        </a>
         <ImageRevealScript />
         <JsonLd
           data={{

@@ -899,7 +899,7 @@ export function CatalogContent({
   );
 
   return (
-    <main className="cmt-catalog min-h-screen bg-cmt-neutral-50 font-body text-cmt-neutral-900">
+    <main id="main-content" className="cmt-catalog min-h-screen bg-cmt-neutral-50 font-body text-cmt-neutral-900">
       {activeTrackConfig && trackPackages && (
         <WeekendTrackBanner
           banner={bannerFor(banners, `trek-${activeTrackConfig.id}`)}
