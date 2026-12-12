@@ -4,12 +4,13 @@ import Image from "@/components/SiteImage";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ArrowRight, Compass, MapPin, Mountain, MoveRight, Plane, Search } from "lucide-react";
+import { ArrowRight, Compass, LoaderCircle, MapPin, Mountain, MoveRight, Plane, Search } from "lucide-react";
 
-import { buildDestinations, destinationHref, durationLabel } from "@/lib/destinations";
-import { buildWeekendTrackSummaries, trackHref, weekendTreks } from "@/lib/weekendTracks";
+import { buildDestinations, destinationHref, destinationNameFor, durationLabel } from "@/lib/destinations";
+import { buildWeekendTrackSummaries, trackHref, treksOnTrack, weekendTreks } from "@/lib/weekendTracks";
 import { bannerFor } from "@/lib/siteContent";
 import { useSiteContent } from "@/lib/useSiteContent";
+import { JEV_SEARCH_ENABLED, usePackageSearch } from "@/lib/usePackageSearch";
 import type { TravelPackage } from "@/lib/packageData";
 
 /* ------------------------------------------------------------------ */
@@ -118,11 +119,25 @@ export function DestinationsContent({
     [destinations, trekCount],
   );
 
+  /* A card also matches through its packages, so "Dubai" finds the UAE card. */
+  const { results: matchedPackages, searching } = usePackageSearch(packages, query);
+  const matchedIds = useMemo(
+    () => new Set(matchedPackages.map((pkg) => pkg.id)),
+    [matchedPackages],
+  );
+  const matchedDestinations = useMemo(
+    () => new Set(matchedPackages.map(destinationNameFor)),
+    [matchedPackages],
+  );
+
   /* Search narrows the tracks too, so the box does not go dead on this tab. */
   const visibleTracks = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = trackCards.filter(
-      (track) => !needle || track.label.toLowerCase().includes(needle),
+      (track) =>
+        !needle ||
+        track.label.toLowerCase().includes(needle) ||
+        treksOnTrack(packages, track.id).some((pkg) => matchedIds.has(pkg.id)),
     );
 
     return [...filtered].sort((a, b) => {
@@ -130,7 +145,7 @@ export function DestinationsContent({
       if (sort === "name") return a.label.localeCompare(b.label);
       return b.count - a.count || a.label.localeCompare(b.label);
     });
-  }, [query, sort, trackCards]);
+  }, [matchedIds, packages, query, sort, trackCards]);
 
   const showTracks = region === "Weekend Treks";
 
@@ -139,7 +154,9 @@ export function DestinationsContent({
     const filtered = destinations.filter(
       (destination) =>
         (region === "All" || destination.region === region) &&
-        (!needle || destination.name.toLowerCase().includes(needle)),
+        (!needle ||
+          destination.name.toLowerCase().includes(needle) ||
+          matchedDestinations.has(destination.name)),
     );
 
     return [...filtered].sort((a, b) => {
@@ -147,13 +164,13 @@ export function DestinationsContent({
       if (sort === "name") return a.name.localeCompare(b.name);
       return b.count - a.count || a.name.localeCompare(b.name);
     });
-  }, [destinations, query, region, sort]);
+  }, [destinations, matchedDestinations, query, region, sort]);
 
   const totalPackages = packages.length;
   const lowestPrice = packages.length ? Math.min(...packages.map((pkg) => pkg.price)) : 0;
 
   return (
-    <main className="cmt-destinations w-full bg-white font-body text-cmt-neutral-900">
+    <main id="main-content" className="cmt-destinations w-full bg-white font-body text-cmt-neutral-900">
       {/* Photography-led banner with a calm, shaded copy side, boxed on the
           page the way the homepage banners and the catalogue mastheads are —
           same gutter, same corners. */}
@@ -260,9 +277,15 @@ export function DestinationsContent({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search destinations…"
-                className="h-11 w-full rounded-cmt-control border border-cmt-neutral-200 bg-white pl-10 pr-4 text-sm outline-none transition-colors focus:border-cmt-primary-500 focus:shadow-[var(--cmt-focus-ring)]"
+                placeholder={JEV_SEARCH_ENABLED ? "Try “Dubai” or “beach holiday”" : "Search a place or city…"}
+                className="h-11 w-full rounded-cmt-control border border-cmt-neutral-200 bg-white pl-10 pr-10 text-sm outline-none transition-colors focus:border-cmt-primary-500 focus:shadow-[var(--cmt-focus-ring)]"
               />
+              {searching && (
+                <LoaderCircle
+                  className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-cmt-neutral-400"
+                  aria-label="Finding matching trips"
+                />
+              )}
             </label>
 
             <label className="flex min-w-0 items-center gap-2 text-sm">

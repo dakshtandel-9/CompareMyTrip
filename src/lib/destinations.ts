@@ -29,15 +29,21 @@ export type DestinationSummary = {
   maxDays: number;
 };
 
+/** The card a package counts under: its state in India, its filed-under country abroad. */
+export function destinationNameFor(pkg: TravelPackage): string | null {
+  const filed = pkg.destination?.trim();
+  if (!filed) return null;
+  return pkg.region === "India" ? toIndiaState(filed) : filed;
+}
+
 export function buildDestinations(
   packages: TravelPackage[],
   covers: Record<string, string> = {},
 ): DestinationSummary[] {
   const groups = new Map<string, TravelPackage[]>();
   for (const pkg of packages) {
-    const filed = pkg.destination?.trim();
-    if (!filed) continue;
-    const name = pkg.region === "India" ? toIndiaState(filed) : filed;
+    const name = destinationNameFor(pkg);
+    if (!name) continue;
     const existing = groups.get(name);
     if (existing) existing.push(pkg);
     else groups.set(name, [pkg]);
@@ -112,11 +118,7 @@ export function packagesForDestination(
   packages: TravelPackage[],
   name: string,
 ): TravelPackage[] {
-  return packages.filter((pkg) => {
-    const filed = pkg.destination?.trim();
-    if (!filed) return false;
-    return (pkg.region === "India" ? toIndiaState(filed) : filed) === name;
-  });
+  return packages.filter((pkg) => destinationNameFor(pkg) === name);
 }
 
 /** Include reserved destinations only in admin; public pages require packages. */
