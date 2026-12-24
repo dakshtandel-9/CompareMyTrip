@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { LEGAL_POLICIES_APPROVED } from "@/lib/legalPolicies";
-import { LEGAL_DOCUMENTS } from "@/lib/legalDocuments";
+import { LEGAL_DOCUMENTS, type LegalDocument } from "@/lib/legalDocuments";
 
 /* Renders the document's own line breaks, and its **bold** spans as <strong>. */
 function Rich({ text }: { text: string }) {
@@ -15,7 +15,7 @@ function Rich({ text }: { text: string }) {
 }
 
 export default function PolicyPage({ policy }: { policy: keyof typeof LEGAL_DOCUMENTS }) {
-  const document = LEGAL_DOCUMENTS[policy];
+  const document: LegalDocument = LEGAL_DOCUMENTS[policy];
   return <>
     <Header />
     <main className="cmt-policy bg-cmt-neutral-50 px-4 py-12 font-body text-cmt-neutral-900 sm:py-16">
